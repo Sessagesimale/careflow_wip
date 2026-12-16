@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+:root {
+  --bg-sand: #FAF8F5;
+  --sage-primary: #4A7C59;
+  --coral-accent: #D97757;
+  --lagoon-blue: #3B82A6;
+  --ink-dark: #1F2D27;
+}
+
+html,
+body {
+  background-color: #FAF8F5;
+  color: #1F2D27;
+  -webkit-tap-highlight-color: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+}
+
+.safe-top {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+.safe-bottom {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+@keyframes floatBubble {
+  0% {
+    transform: translateY(0) scale(0.85);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(-110px) scale(1.15);
+    opacity: 0;
+  }
+}
+
+.animate-bubble {
+  animation: floatBubble 5.5s ease-in infinite;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}

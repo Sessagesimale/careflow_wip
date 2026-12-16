@@ -1,0 +1,209 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model MedicationRule {
+  id                          String       @id @default(cuid())
+  groupId                     String
+  version                     Int          @default(1)
+  name                        String
+  dosageForm                  String       @default("compresse")
+  dosageStrength              String?
+  unitsPerDose                Float        @default(1)
+  unitsPerPack                Int          @default(30)
+  packPriceEur                Float        @default(12.50)
+  intakeNote                  String       @default("A_STOMACO_PIENO")
+  customIntakeNote            String?
+  color                       String       @default("#4A7C59")
+  icon                        String       @default("pill")
+  minSpacingMinutesFromOthers Int          @default(0)
+  startDate                   String
+  endDate                     String?
+  validFrom                   String
+  validTo                     String?
+  isPaused                    Boolean      @default(false)
+  pausedUntil                 String?
+  macroFrequency              String       @default("EVERY_MONTH")
+  cycleDaysOn                 Int?
+  cycleDaysOff                Int?
+  fixedDurationDays           Int?
+  maxDosesPerDay              Int?
+  minHoursBetweenDoses        Float?
+  activeWindow                String       @default("ALL_DAYS")
+  dayRangeStart               Int?
+  dayRangeEnd                 Int?
+  weekdaysJson                String       @default("[]")
+  doseTimesJson               String       @default("[\"08:00\"]")
+  followupMinutes             Int          @default(30)
+  maxRetries                  Int          @default(1)
+  weekendHolidayShift         Boolean      @default(true)
+  weekendHolidayOffsetMinutes Int          @default(90)
+  privacyMode                 Boolean      @default(false)
+  lowStockAlertDays           Int          @default(10)
+  isActive                    Boolean      @default(true)
+  createdAt                   DateTime     @default(now())
+  updatedAt                   DateTime     @updatedAt
+  stockBatches                StockBatch[]
+  vendorLinks                 VendorLink[]
+  doseLogs                    DoseLog[]
+
+  @@index([groupId])
+  @@index([isActive])
+}
+
+model StockBatch {
+  id                   String          @id @default(cuid())
+  ruleGroupId          String
+  ruleId               String?
+  rule                 MedicationRule? @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+  status               String          @default("IN_HAND") // IN_HAND | SCHEDULED_DELIVERY
+  initialUnits         Float
+  remainingUnits       Float
+  expectedDeliveryDate String?
+  receivedAt           DateTime?
+  expirationDate       String?
+  purchasePriceEur     Float?
+  vendorName           String?
+  notes                String?
+  lowStockNotifiedAt   DateTime?
+  expiryNotifiedAt     DateTime?
+  createdAt            DateTime        @default(now())
+
+  @@index([ruleGroupId, status])
+}
+
+model VendorLink {
+  id               String          @id @default(cuid())
+  ruleGroupId      String
+  ruleId           String?
+  rule             MedicationRule? @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+  storeName        String
+  productUrl       String
+  lastPaidPriceEur Float?
+  createdAt        DateTime        @default(now())
+
+  @@index([ruleGroupId])
+}
+
+model DoseLog {
+  id              String         @id @default(cuid())
+  ruleId          String
+  rule            MedicationRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  ruleGroupId     String
+  dateKey         String
+  timeSlot        String
+  isPrn           Boolean        @default(false)
+  scheduledAt     DateTime
+  effectiveAt     DateTime
+  confirmedAt     DateTime?
+  status          String         @default("SCHEDULED") // SCHEDULED | NOTIFIED | FOLLOWUP_PENDING | CONFIRMED | SNOOZED | SKIPPED | MISSED
+  retryCount      Int            @default(0)
+  lastNotifiedAt  DateTime?
+  consumedBatchId String?
+  pearlsAwarded   Int            @default(0)
+  notes           String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  auditLogs       DoseAuditLog[]
+
+  @@unique([ruleId, dateKey, timeSlot])
+  @@index([dateKey])
+  @@index([status, effectiveAt])
+}
+
+model DoseAuditLog {
+  id             String   @id @default(cuid())
+  doseLogId      String
+  doseLog        DoseLog  @relation(fields: [doseLogId], references: [id], onDelete: Cascade)
+  previousStatus String
+  newStatus      String
+  reason         String?
+  editedAt       DateTime @default(now())
+
+  @@index([doseLogId])
+}
+
+model DailyDiary {
+  id                String   @id @default(cuid())
+  dateKey           String   @unique
+  moodScore         Int?
+  energyScore       Int?
+  symptomsJson      String   @default("[]")
+  notes             String?
+  dailyBonusClaimed Boolean  @default(false)
+  updatedAt         DateTime @updatedAt
+}
+
+model UserSettings {
+  id                       String   @id @default("default")
+  language                 String   @default("it")
+  countryCode              String   @default("IT")
+  homeTimezone             String   @default("Europe/Rome")
+  timezoneBehavior         String   @default("LOCAL_WALL_CLOCK") // LOCAL_WALL_CLOCK | HOME_TIMEZONE
+  onboardingCompleted      Boolean  @default(false)
+  pinHash                  String?
+  pinEnabled               Boolean  @default(false)
+  biometricsEnabled        Boolean  @default(false)
+  autoLockMinutes          Int      @default(5)
+  currentWebAuthnChallenge String?
+  symptomMode              String   @default("PASSIVE_MANUAL") // PASSIVE_MANUAL | GUIDED_EVENING_CHECKIN
+  eveningCheckinTime       String   @default("21:00")
+  calendarFeedToken        String   @default(cuid())
+  geminiScannerEnabled     Boolean  @default(false)
+  geminiApiKey             String?
+  lowStockAlertDaysDefault Int      @default(10)
+  updatedAt                DateTime @updatedAt
+}
+
+model WebAuthnCredential {
+  id             String   @id @default(cuid())
+  credentialId   String   @unique
+  publicKey      String
+  counter        Int      @default(0)
+  transportsJson String   @default("[\"internal\"]")
+  deviceName     String   @default("iPhone Face ID / Touch ID")
+  createdAt      DateTime @default(now())
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+}
+
+model AquariumState {
+  id             String   @id @default("default")
+  pearls         Int      @default(120)
+  lifetimePearls Int      @default(120)
+  tankLevel      Int      @default(1)
+  streakDays     Int      @default(4)
+  updatedAt      DateTime @updatedAt
+}
+
+model AquariumItem {
+  id            String   @id @default(cuid())
+  catalogKey    String   @unique
+  category      String   // TANK | FISH | CORAL | PLANT | LIMITED
+  nameIt        String
+  nameEn        String
+  descriptionIt String
+  descriptionEn String
+  pricePearls   Int
+  emoji         String
+  colorAccent   String
+  unlocked      Boolean  @default(false)
+  placed        Boolean  @default(false)
+  isLimited     Boolean  @default(false)
+  limitedEndsAt String?
+  posX          Float    @default(50)
+  posY          Float    @default(50)
+}
