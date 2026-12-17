@@ -17,6 +17,7 @@
     "@prisma/client": "^6.6.0",
     "@simplewebauthn/browser": "^13.1.0",
     "@simplewebauthn/server": "^13.1.1",
+    "@vercel/analytics": "^2.0.1",
     "date-holidays": "^3.24.0",
     "framer-motion": "^12.6.3",
     "lucide-react": "^0.487.0",

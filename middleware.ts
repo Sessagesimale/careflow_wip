@@ -6,7 +6,7 @@ export const config = {
      * Protegge tutte le rotte tranne asset statici PWA e il cron Vercel
      * (che usa già Authorization: Bearer CRON_SECRET).
      */
-    '/((?!_next/static|_next/image|favicon.ico|manifest.json|icon.svg|sw.js|api/cron/notifications).*)',
+    '/((?!_next/static|_next/image|_vercel|favicon.ico|manifest.json|icon.svg|sw.js|api/cron/notifications).*)',
   ],
 };
 

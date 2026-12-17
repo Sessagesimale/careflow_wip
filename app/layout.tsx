@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { Analytics } from '@vercel/analytics/next';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="it">
       <body className="min-h-screen bg-[#FAF8F5] text-[#1F2D27] antialiased selection:bg-[#4A7C59]/20">
         {children}
+        <Analytics />
       </body>
     </html>
   );
