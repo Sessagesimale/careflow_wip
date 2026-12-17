@@ -32,6 +32,8 @@ export default function OnboardingModal({
   const [lang, setLang] = useState<AppLanguage>(initialLanguage || 'it');
   const [countryCode, setCountryCode] = useState<string>(initialCountry || 'IT');
   const [pin, setPin] = useState('');
+  const [recoveryHint, setRecoveryHint] = useState('');
+  const [recoveryPhrase, setRecoveryPhrase] = useState('');
   const [wantBiometrics, setWantBiometrics] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -61,6 +63,8 @@ export default function OnboardingModal({
           homeTimezone: clientTz,
           onboardingCompleted: true,
           ...(pin ? { newPin: pin } : {}),
+          ...(recoveryHint.trim() ? { recoveryHint: recoveryHint.trim() } : {}),
+          ...(recoveryPhrase.trim() ? { recoveryPhrase: recoveryPhrase.trim() } : {}),
         }),
       });
       const json = await res.json();
@@ -220,6 +224,38 @@ export default function OnboardingModal({
                     placeholder={t.onboarding.pinPlaceholder}
                     className="w-full rounded-xl border border-[#D8D0C5] bg-[#FAF8F5] px-4 py-2.5 text-center text-lg tracking-[0.35em] focus:border-[#4A7C59] focus:outline-none"
                   />
+
+                  {pin.length >= 4 && (
+                    <div className="space-y-2 rounded-xl border border-[#E5DFD5] bg-[#FAF8F5] p-3">
+                      <p className="text-[11px] font-semibold text-[#4A7C59]">
+                        {lang === 'it'
+                          ? 'Parola segreta di recupero (se dimentichi il PIN)'
+                          : 'Recovery phrase (in case you forget your PIN)'}
+                      </p>
+                      <input
+                        type="text"
+                        value={recoveryHint}
+                        onChange={(e) => setRecoveryHint(e.target.value)}
+                        placeholder={
+                          lang === 'it'
+                            ? 'Indizio (es. Nome del mio primo gatto)'
+                            : 'Hint (e.g. First pet name)'
+                        }
+                        className="w-full rounded-lg border border-[#D8D0C5] bg-white px-3 py-1.5 text-xs"
+                      />
+                      <input
+                        type="text"
+                        value={recoveryPhrase}
+                        onChange={(e) => setRecoveryPhrase(e.target.value)}
+                        placeholder={
+                          lang === 'it'
+                            ? 'Risposta segreta (es. Micio)'
+                            : 'Secret answer'
+                        }
+                        className="w-full rounded-lg border border-[#D8D0C5] bg-white px-3 py-1.5 text-xs"
+                      />
+                    </div>
+                  )}
 
                   <label className="flex cursor-pointer items-center gap-3 pt-1 text-sm text-[#1F2D27]">
                     <input

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { updateSettingsRecord } from '@/lib/dataStore';
-import { hashPin, isValidPinFormat } from '@/lib/security';
+import { hashPin, hashRecoveryPhrase, isValidPinFormat } from '@/lib/security';
 
 export async function POST(req: NextRequest) {
   try {
@@ -37,6 +37,18 @@ export async function POST(req: NextRequest) {
     }
     if (typeof body.biometricsEnabled === 'boolean') {
       patch.biometricsEnabled = body.biometricsEnabled;
+    }
+    if (typeof body.recoveryHint === 'string') {
+      patch.recoveryHint = body.recoveryHint.trim() || null;
+    }
+    if (typeof body.recoveryPhrase === 'string' && body.recoveryPhrase.trim().length > 0) {
+      if (body.recoveryPhrase.trim().length < 3) {
+        return NextResponse.json(
+          { error: 'La parola o risposta di recupero deve avere almeno 3 caratteri.' },
+          { status: 400 }
+        );
+      }
+      patch.recoveryHash = hashRecoveryPhrase(body.recoveryPhrase);
     }
     if (typeof body.newPin === 'string' && body.newPin.length > 0) {
       if (!isValidPinFormat(body.newPin)) {

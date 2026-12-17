@@ -19,6 +19,29 @@ export function verifyPin(pin: string, storedHash: string | null | undefined): b
   return crypto.timingSafeEqual(keyBuf, derivedBuf);
 }
 
+export function normalizeRecoveryPhrase(phrase: string): string {
+  return phrase.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+export function hashRecoveryPhrase(phrase: string): string {
+  return hashPin(normalizeRecoveryPhrase(phrase));
+}
+
+export function verifyRecoveryPhrase(
+  phrase: string,
+  storedHash: string | null | undefined
+): boolean {
+  if (!phrase || !storedHash) return false;
+  return verifyPin(normalizeRecoveryPhrase(phrase), storedHash);
+}
+
+export function verifyTimingSafeString(candidate: string, expected: string): boolean {
+  const a = Buffer.from(candidate);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
 export function randomId(prefix = 'cf'): string {
   return `${prefix}_${crypto.randomBytes(8).toString('hex')}`;
 }

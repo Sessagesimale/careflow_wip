@@ -13,6 +13,7 @@ import {
 export interface FullSeedDataset {
   settings: UserSettingsDTO & {
     pinHash: string | null;
+    recoveryHash: string | null;
     geminiApiKey: string | null;
     currentWebAuthnChallenge: string | null;
   };
@@ -530,6 +531,9 @@ export function buildSeedDataset(now = new Date()): FullSeedDataset {
       pinHash: null,
       pinEnabled: false,
       hasPinConfigured: false,
+      recoveryHint: null,
+      recoveryHash: null,
+      hasRecoveryConfigured: false,
       biometricsEnabled: false,
       autoLockMinutes: 5,
       currentWebAuthnChallenge: null,

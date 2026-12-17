@@ -155,6 +155,9 @@ export interface UserSettingsDTO {
   onboardingCompleted: boolean;
   pinEnabled: boolean;
   hasPinConfigured?: boolean;
+  hasRecoveryConfigured?: boolean;
+  recoveryHint?: string | null;
+  hasServerAccessPassword?: boolean;
   biometricsEnabled: boolean;
   autoLockMinutes: number;
   symptomMode: SymptomMode;

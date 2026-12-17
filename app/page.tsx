@@ -295,7 +295,14 @@ export default function CareFlowApp() {
       <LockScreen
         language={lang}
         biometricsEnabled={data.settings.biometricsEnabled}
+        hasRecoveryConfigured={data.settings.hasRecoveryConfigured}
+        recoveryHint={data.settings.recoveryHint}
+        hasServerAccessPassword={data.settings.hasServerAccessPassword}
         onUnlocked={() => setIsLocked(false)}
+        onPinReset={async () => {
+          await fetchBootstrap();
+          setIsLocked(false);
+        }}
       />
     );
   }

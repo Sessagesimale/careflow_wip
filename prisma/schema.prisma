@@ -149,6 +149,8 @@ model UserSettings {
   onboardingCompleted      Boolean  @default(false)
   pinHash                  String?
   pinEnabled               Boolean  @default(false)
+  recoveryHint             String?
+  recoveryHash             String?
   biometricsEnabled        Boolean  @default(false)
   autoLockMinutes          Int      @default(5)
   currentWebAuthnChallenge String?

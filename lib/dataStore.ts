@@ -106,6 +106,9 @@ function sanitizeSettings(
     onboardingCompleted: Boolean(raw.onboardingCompleted),
     pinEnabled: Boolean(raw.pinEnabled && raw.pinHash),
     hasPinConfigured: Boolean(raw.pinHash),
+    hasRecoveryConfigured: Boolean(raw.recoveryHash),
+    recoveryHint: raw.recoveryHint ?? null,
+    hasServerAccessPassword: Boolean(process.env.ACCESS_PASSWORD?.trim()),
     biometricsEnabled: Boolean(raw.biometricsEnabled),
     autoLockMinutes: raw.autoLockMinutes ?? 5,
     symptomMode: (raw.symptomMode as 'PASSIVE_MANUAL' | 'GUIDED_EVENING_CHECKIN') || 'PASSIVE_MANUAL',
@@ -415,6 +418,8 @@ export async function updateSettingsRecord(
     onboardingCompleted: boolean;
     pinHash: string | null;
     pinEnabled: boolean;
+    recoveryHint: string | null;
+    recoveryHash: string | null;
     biometricsEnabled: boolean;
     autoLockMinutes: number;
     currentWebAuthnChallenge: string | null;

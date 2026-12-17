@@ -48,6 +48,8 @@ export default function SettingsAndGuideHub({
   const t = getDictionary(lang);
 
   const [newPin, setNewPin] = useState('');
+  const [recoveryHintInput, setRecoveryHintInput] = useState(settings.recoveryHint || '');
+  const [recoveryPhraseInput, setRecoveryPhraseInput] = useState('');
   const [geminiKeyInput, setGeminiKeyInput] = useState('');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [testingGemini, setTestingGemini] = useState(false);
@@ -348,6 +350,71 @@ export default function SettingsAndGuideHub({
           {t.settings.registerFaceIdBtn}{' '}
           {settings.biometricsEnabled ? `(${t.common.enabled} ✓)` : ''}
         </button>
+
+        {/* Recovery Phrase Setup for Forgotten PIN */}
+        <div className="rounded-2xl border border-[#E5DFD5] bg-[#FAF8F5] p-3.5 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-bold text-[#1F2D27]">
+              <KeyRound className="mr-1.5 inline h-3.5 w-3.5 text-[#D97757]" />
+              {lang === 'it'
+                ? 'Recupero PIN dimenticato (Parola Segreta)'
+                : 'Forgotten PIN Recovery Phrase'}
+            </span>
+            {settings.hasRecoveryConfigured && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#4A7C59]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#356343]">
+                <Check className="h-3 w-3" />
+                {lang === 'it' ? 'Configurata' : 'Configured'}
+              </span>
+            )}
+          </div>
+          <p className="text-[11px] text-[#5C6B63]">
+            {lang === 'it'
+              ? 'Se dimentichi il PIN potrai sbloccare e crearne uno nuovo dalla schermata di blocco usando questa parola segreta oppure la password privata del sito Vercel (ACCESS_PASSWORD).'
+              : 'If you forget your PIN, you can reset it from the lock screen using this recovery phrase or your site ACCESS_PASSWORD.'}
+          </p>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <input
+              type="text"
+              value={recoveryHintInput}
+              onChange={(e) => setRecoveryHintInput(e.target.value)}
+              placeholder={
+                lang === 'it' ? 'Indizio (es. Nome del mio gatto)' : 'Hint (e.g. First pet name)'
+              }
+              className="rounded-xl border border-[#D8D0C5] bg-white px-3 py-2 text-xs"
+            />
+            <div className="flex gap-2">
+              <input
+                type="password"
+                value={recoveryPhraseInput}
+                onChange={(e) => setRecoveryPhraseInput(e.target.value)}
+                placeholder={
+                  settings.hasRecoveryConfigured
+                    ? lang === 'it'
+                      ? 'Nuova parola segreta...'
+                      : 'New recovery phrase...'
+                    : lang === 'it'
+                    ? 'Parola segreta (min 3 car.)'
+                    : 'Secret answer (min 3 chars)'
+                }
+                className="flex-1 rounded-xl border border-[#D8D0C5] bg-white px-3 py-2 text-xs"
+              />
+              <button
+                type="button"
+                disabled={recoveryPhraseInput.trim().length < 3}
+                onClick={() => {
+                  updateSetting({
+                    recoveryHint: recoveryHintInput.trim(),
+                    recoveryPhrase: recoveryPhraseInput.trim(),
+                  });
+                  setRecoveryPhraseInput('');
+                }}
+                className="rounded-xl bg-[#D97757] px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-40"
+              >
+                {t.common.save}
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* 3. Symptom Mode & Native iOS Push */}
