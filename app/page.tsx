@@ -113,7 +113,7 @@ export default function CareFlowApp() {
     setData(json);
     if (!lockInitialized.current) {
       lockInitialized.current = true;
-      if (json.settings.pinEnabled) {
+      if (json.settings.pinEnabled || json.settings.biometricsEnabled) {
         setIsLocked(true);
       }
     }
@@ -127,10 +127,11 @@ export default function CareFlowApp() {
     }
   }, [fetchBootstrap]);
 
-  // Auto-lock inactivity timer when PIN is enabled
+  // Auto-lock inactivity timer when PIN or Face ID is enabled
   useEffect(() => {
-    if (!data?.settings.pinEnabled || isLocked) return;
-    const timeoutMs = Math.max(1, data.settings.autoLockMinutes) * 60_000;
+    const hasAppLock = Boolean(data?.settings.pinEnabled || data?.settings.biometricsEnabled);
+    if (!hasAppLock || isLocked) return;
+    const timeoutMs = Math.max(1, data?.settings.autoLockMinutes ?? 5) * 60_000;
     let timer = setTimeout(() => setIsLocked(true), timeoutMs);
 
     const resetTimer = () => {
@@ -145,7 +146,7 @@ export default function CareFlowApp() {
       window.removeEventListener('pointerdown', resetTimer);
       window.removeEventListener('keydown', resetTimer);
     };
-  }, [data?.settings.pinEnabled, data?.settings.autoLockMinutes, isLocked]);
+  }, [data?.settings.pinEnabled, data?.settings.biometricsEnabled, data?.settings.autoLockMinutes, isLocked]);
 
   const lang = data?.settings.language || 'it';
   const t = getDictionary(lang);
@@ -290,10 +291,11 @@ export default function CareFlowApp() {
     );
   }
 
-  if (isLocked && data.settings.pinEnabled) {
+  if (isLocked && (data.settings.pinEnabled || data.settings.biometricsEnabled)) {
     return (
       <LockScreen
         language={lang}
+        pinEnabled={data.settings.pinEnabled}
         biometricsEnabled={data.settings.biometricsEnabled}
         hasRecoveryConfigured={data.settings.hasRecoveryConfigured}
         recoveryHint={data.settings.recoveryHint}
@@ -371,7 +373,7 @@ export default function CareFlowApp() {
             {lang === 'it' ? 'Nuova Regola' : 'New Rule'}
           </button>
 
-          {data.settings.pinEnabled && (
+          {(data.settings.pinEnabled || data.settings.biometricsEnabled) && (
             <button
               type="button"
               onClick={() => setIsLocked(true)}

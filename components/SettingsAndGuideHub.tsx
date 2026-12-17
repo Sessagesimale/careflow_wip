@@ -282,7 +282,7 @@ export default function SettingsAndGuideHub({
             <Shield className="h-4 w-4 text-[#4A7C59]" />
             {t.settings.securityTitle}
           </div>
-          {settings.pinEnabled && (
+          {(settings.pinEnabled || settings.biometricsEnabled) && (
             <button
               type="button"
               onClick={onLockNow}

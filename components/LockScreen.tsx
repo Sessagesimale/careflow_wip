@@ -9,6 +9,7 @@ import { AppLanguage } from '@/lib/types';
 
 interface LockScreenProps {
   language: AppLanguage;
+  pinEnabled: boolean;
   biometricsEnabled: boolean;
   hasRecoveryConfigured?: boolean;
   recoveryHint?: string | null;
@@ -19,6 +20,7 @@ interface LockScreenProps {
 
 export default function LockScreen({
   language,
+  pinEnabled,
   biometricsEnabled,
   hasRecoveryConfigured,
   recoveryHint,
@@ -31,7 +33,7 @@ export default function LockScreen({
   const [error, setError] = useState<string | null>(null);
   const [verifying, setVerifying] = useState(false);
 
-  // Forgotten PIN Recovery state
+  // Forgotten PIN / Biometric Recovery state
   const [recoveryMode, setRecoveryMode] = useState(false);
   const [recoverySecret, setRecoverySecret] = useState('');
   const [newPin, setNewPin] = useState('');
@@ -93,21 +95,21 @@ export default function LockScreen({
     }
   };
 
-  const handleResetForgottenPin = async (disablePinCompletely = false) => {
+  const handleResetForgottenPin = async (disableLockCompletely = false) => {
     setError(null);
     if (requiresSecret && !recoverySecret.trim()) {
       setError(
         language === 'it'
-          ? 'Inserisci la parola segreta di recupero oppure la password di accesso al sito.'
-          : 'Enter your recovery phrase or the site access password.'
+          ? 'Inserisci la parola segreta di recupero oppure la password master.'
+          : 'Enter your recovery phrase or master password.'
       );
       return;
     }
-    if (!disablePinCompletely && !/^\d{4,6}$/.test(newPin)) {
+    if (!disableLockCompletely && !/^\d{4,6}$/.test(newPin)) {
       setError(
         language === 'it'
-          ? 'Inserisci un nuovo PIN da 4 a 6 cifre (oppure scegli "Rimuovi PIN").'
-          : 'Enter a new 4–6 digit PIN (or choose "Remove PIN").'
+          ? 'Inserisci un nuovo PIN da 4 a 6 cifre (oppure scegli "Rimuovi blocco").'
+          : 'Enter a new 4–6 digit PIN (or choose "Remove lock").'
       );
       return;
     }
@@ -120,12 +122,12 @@ export default function LockScreen({
         body: JSON.stringify({
           action: 'RESET_FORGOTTEN',
           recoverySecret: recoverySecret.trim(),
-          newPin: disablePinCompletely ? '' : newPin,
+          newPin: disableLockCompletely ? '' : newPin,
         }),
       });
       const json = await res.json();
       if (!res.ok) {
-        throw new Error(json.error || 'Impossibile reimpostare il PIN');
+        throw new Error(json.error || 'Impossibile reimpostare l’accesso');
       }
       if (onPinReset) {
         await onPinReset();
@@ -133,7 +135,7 @@ export default function LockScreen({
         onUnlocked();
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Errore recupero PIN');
+      setError(e instanceof Error ? e.message : 'Errore recupero accesso');
     } finally {
       setVerifying(false);
     }
@@ -156,7 +158,7 @@ export default function LockScreen({
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5C6B63] hover:text-[#1F2D27]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            {language === 'it' ? 'Torna al tastierino PIN' : 'Back to PIN keypad'}
+            {language === 'it' ? 'Torna allo sblocco' : 'Back to unlock'}
           </button>
 
           <div className="mt-3 flex items-center gap-2.5">
@@ -165,7 +167,7 @@ export default function LockScreen({
             </div>
             <div>
               <h2 className="text-lg font-bold text-[#1F2D27]">
-                {language === 'it' ? 'Recupero PIN Dimenticato' : 'Reset Forgotten PIN'}
+                {language === 'it' ? 'Recupero Accesso / PIN' : 'Account & PIN Recovery'}
               </h2>
               <p className="text-[11px] text-[#5C6B63]">
                 {language === 'it'
@@ -189,12 +191,10 @@ export default function LockScreen({
               <div>
                 <label className="block text-xs font-semibold text-[#46534C]">
                   {language === 'it'
-                    ? hasRecoveryConfigured && hasServerAccessPassword
-                      ? 'Parola segreta di recupero (o Password del sito)'
-                      : hasRecoveryConfigured
-                      ? 'Parola segreta di recupero'
-                      : 'Password privata di accesso al sito (ACCESS_PASSWORD)'
-                    : 'Recovery phrase or site access password'}
+                    ? hasRecoveryConfigured
+                      ? 'Parola segreta di recupero (o password master)'
+                      : 'Password master di recupero'
+                    : 'Recovery phrase or master password'}
                 </label>
                 <input
                   type="password"
@@ -202,8 +202,8 @@ export default function LockScreen({
                   onChange={(e) => setRecoverySecret(e.target.value)}
                   placeholder={
                     language === 'it'
-                      ? 'Inserisci parola di recupero o password sito...'
-                      : 'Enter recovery phrase or site password...'
+                      ? 'Inserisci parola di recupero...'
+                      : 'Enter recovery phrase...'
                   }
                   className="mt-1 w-full rounded-2xl border border-[#D8D0C5] bg-[#FAF8F5] px-3.5 py-2.5 text-sm focus:border-[#4A7C59] focus:outline-none"
                 />
@@ -211,8 +211,8 @@ export default function LockScreen({
             ) : (
               <div className="rounded-2xl bg-[#FFF6EE] border border-[#E5DFD5] px-3.5 py-2.5 text-xs text-[#7D4E24]">
                 {language === 'it'
-                  ? 'Modalità locale senza password server: puoi impostare subito un nuovo PIN qui sotto.'
-                  : 'Local mode without server password: you can set a new PIN directly below.'}
+                  ? 'Puoi impostare subito un nuovo PIN o rimuovere il blocco qui sotto.'
+                  : 'You can set a new PIN or remove the lock directly below.'}
               </div>
             )}
 
@@ -257,8 +257,8 @@ export default function LockScreen({
               className="w-full rounded-2xl border border-[#D8D0C5] bg-[#FAF8F5] py-2.5 text-xs font-semibold text-[#5C6B63] hover:text-[#1F2D27] disabled:opacity-50"
             >
               {language === 'it'
-                ? 'Rimuovi blocco PIN ed entra nell’app'
-                : 'Remove PIN lock and enter app'}
+                ? 'Rimuovi blocco ed entra nell’app'
+                : 'Remove lock and enter app'}
             </button>
           </div>
         </motion.div>
@@ -279,82 +279,87 @@ export default function LockScreen({
         <h1 className="mt-4 text-2xl font-bold text-[#1F2D27]">{t.lock.title}</h1>
         <p className="mt-1 text-xs text-[#5C6B63]">{t.lock.subtitle}</p>
 
-        {/* PIN Dots */}
-        <div className="my-6 flex items-center justify-center gap-3">
-          {[0, 1, 2, 3, 4, 5].map((idx) => (
-            <div
-              key={idx}
-              className={`h-3.5 w-3.5 rounded-full border transition-all ${
-                idx < pin.length
-                  ? 'scale-110 border-[#4A7C59] bg-[#4A7C59]'
-                  : 'border-[#C9C1B6] bg-white'
-              }`}
-            />
-          ))}
-        </div>
-
         {error && (
-          <p className="mb-4 rounded-xl bg-[#D97757]/15 px-3 py-2 text-xs font-medium text-[#A8482B]">
+          <p className="mt-4 rounded-xl bg-[#D97757]/15 px-3 py-2 text-xs font-medium text-[#A8482B]">
             {error}
           </p>
         )}
 
-        {/* Tactile iOS Numpad */}
-        <div className="grid grid-cols-3 gap-3">
-          {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
-            <button
-              key={digit}
-              type="button"
-              onClick={() => handleDigit(digit)}
-              className="flex h-14 items-center justify-center rounded-2xl border border-[#E5DFD5] bg-white text-xl font-semibold text-[#1F2D27] shadow-xs active:scale-95 active:bg-[#4A7C59]/10"
-            >
-              {digit}
-            </button>
-          ))}
-          <button
-            type="button"
-            disabled={!biometricsEnabled || verifying}
-            onClick={handleBiometricUnlock}
-            className="flex h-14 items-center justify-center rounded-2xl border border-[#E5DFD5] bg-[#E3F2F7] text-[#2E6F95] disabled:opacity-35"
-            title={t.lock.unlockBio}
-          >
-            <Fingerprint className="h-6 w-6" />
-          </button>
-          <button
-            type="button"
-            onClick={() => handleDigit('0')}
-            className="flex h-14 items-center justify-center rounded-2xl border border-[#E5DFD5] bg-white text-xl font-semibold text-[#1F2D27] shadow-xs active:scale-95"
-          >
-            0
-          </button>
-          <button
-            type="button"
-            onClick={() => setPin((p) => p.slice(0, -1))}
-            className="flex h-14 items-center justify-center rounded-2xl border border-[#E5DFD5] bg-white text-[#5C6B63] active:scale-95"
-          >
-            <Delete className="h-5 w-5" />
-          </button>
-        </div>
-
-        <button
-          type="button"
-          disabled={pin.length < 4 || verifying}
-          onClick={() => handleVerifyPin(pin)}
-          className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#4A7C59] py-3.5 text-sm font-semibold text-white shadow-md disabled:opacity-40"
-        >
-          <Lock className="h-4 w-4" />
-          {t.lock.unlockPin}
-        </button>
-
+        {/* Primary Face ID / Touch ID Button when biometricsEnabled */}
         {biometricsEnabled && (
           <button
             type="button"
+            disabled={verifying}
             onClick={handleBiometricUnlock}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-[#3B82A6]/30 bg-white py-2.5 text-xs font-semibold text-[#3B82A6]"
+            className="mt-6 flex w-full items-center justify-center gap-2.5 rounded-2xl bg-[#3B82A6] py-4 text-sm font-bold text-white shadow-md transition active:scale-95 disabled:opacity-50"
           >
-            <Fingerprint className="h-4 w-4" />
+            <Fingerprint className="h-5 w-5" />
             {t.lock.unlockBio}
           </button>
+        )}
+
+        {/* Tactile PIN Numpad when PIN is enabled */}
+        {pinEnabled && (
+          <>
+            <div className="my-5 flex items-center justify-center gap-3">
+              {[0, 1, 2, 3, 4, 5].map((idx) => (
+                <div
+                  key={idx}
+                  className={`h-3.5 w-3.5 rounded-full border transition-all ${
+                    idx < pin.length
+                      ? 'scale-110 border-[#4A7C59] bg-[#4A7C59]'
+                      : 'border-[#C9C1B6] bg-white'
+                  }`}
+                />
+              ))}
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
+                <button
+                  key={digit}
+                  type="button"
+                  onClick={() => handleDigit(digit)}
+                  className="flex h-13 items-center justify-center rounded-2xl border border-[#E5DFD5] bg-white text-xl font-semibold text-[#1F2D27] shadow-xs active:scale-95 active:bg-[#4A7C59]/10"
+                >
+                  {digit}
+                </button>
+              ))}
+              <button
+                type="button"
+                disabled={!biometricsEnabled || verifying}
+                onClick={handleBiometricUnlock}
+                className="flex h-13 items-center justify-center rounded-2xl border border-[#E5DFD5] bg-[#E3F2F7] text-[#2E6F95] disabled:opacity-35"
+                title={t.lock.unlockBio}
+              >
+                <Fingerprint className="h-6 w-6" />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDigit('0')}
+                className="flex h-13 items-center justify-center rounded-2xl border border-[#E5DFD5] bg-white text-xl font-semibold text-[#1F2D27] shadow-xs active:scale-95"
+              >
+                0
+              </button>
+              <button
+                type="button"
+                onClick={() => setPin((p) => p.slice(0, -1))}
+                className="flex h-13 items-center justify-center rounded-2xl border border-[#E5DFD5] bg-white text-[#5C6B63] active:scale-95"
+              >
+                <Delete className="h-5 w-5" />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              disabled={pin.length < 4 || verifying}
+              onClick={() => handleVerifyPin(pin)}
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#4A7C59] py-3.5 text-sm font-semibold text-white shadow-md disabled:opacity-40"
+            >
+              <Lock className="h-4 w-4" />
+              {t.lock.unlockPin}
+            </button>
+          </>
         )}
 
         <button
@@ -363,10 +368,14 @@ export default function LockScreen({
             setError(null);
             setRecoveryMode(true);
           }}
-          className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#D97757] underline-offset-2 hover:underline"
+          className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#D97757] underline-offset-2 hover:underline"
         >
           <KeyRound className="h-3.5 w-3.5" />
-          {language === 'it' ? 'PIN dimenticato? Reimposta PIN' : 'Forgot PIN? Reset PIN'}
+          {language === 'it'
+            ? pinEnabled
+              ? 'PIN dimenticato? Reimposta accesso'
+              : 'Problemi con Face ID? Reimposta accesso'
+            : 'Forgot PIN or Face ID issue? Reset access'}
         </button>
       </motion.div>
     </div>

@@ -110,10 +110,11 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ ok: true, settings });
       }
 
-      // Empty newPin => disable PIN lock and unlock immediately
+      // Empty newPin => disable PIN/Biometric lock and unlock immediately
       const settings = await updateSettingsRecord({
         pinHash: null,
         pinEnabled: false,
+        biometricsEnabled: false,
       });
       return NextResponse.json({ ok: true, settings });
     }
