@@ -51,7 +51,9 @@ interface LocalDbFile extends FullSeedDataset {
   pushSubscriptions: StoredPushSub[];
 }
 
-const LOCAL_DB_DIR = path.join(process.cwd(), 'data');
+const LOCAL_DB_DIR = process.env.VERCEL
+  ? path.join('/tmp', 'careflow-data')
+  : path.join(process.cwd(), 'data');
 const LOCAL_DB_PATH = path.join(LOCAL_DB_DIR, 'careflow-local.json');
 
 function loadLocalDb(): LocalDbFile {
